@@ -80,10 +80,27 @@
         }
     ];
 
+    /*
+     * All alphabets, numbers, and custom text use this shared animation profile.
+     * Add a language pack; do not add an animation implementation for that language.
+     */
+    const writingAnimation = Object.freeze({
+        minimumDurationMs: 1600,
+        durationPerGraphemeMs: 285,
+        maximumDurationMs: 4400,
+        maximumTextWidth: 820,
+        singleGraphemeSize: 280,
+        multipleGraphemeSize: 250,
+        minimumTextSize: 18,
+        brushRoughness: 7,
+        inkTextureAmount: 1.2
+    });
+
     global.AlphabetData = {
         alphabets,
         languageOptions,
         scriptDefaults,
+        writingAnimation,
         registerAlphabet
     };
 })(window);
