@@ -1,5 +1,9 @@
 # Interactive Sanskrit Alphabet Tutor
 
+## [🚀 Launch the Live Writing Tutor lab1 ](https://budhisagar.github.io/interactive-sanskrit-alphabet-tutor/lab1/)
+
+> Click to watch letters and numbers being written, listen to pronunciations, and practise with your own voice recordings.
+
 Interactive alphabet practice with handwriting animation, browser text-to-speech,
 microphone recording, MP3 upload, English alphabets, and English/Hindi numbers.
 
