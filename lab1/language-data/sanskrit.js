@@ -26,9 +26,25 @@
         /*
          * The reference tutor uses prerecorded audio, not TTS. Add your own
          * licensed files here when available, for example:
-         * audioFiles: { "अ": "audio/sanskrit/a.mp3" }
+         * audioFiles: { "अ": "audio/sanskrit/a.webm" }
          */
-        audioFiles: {},
+        audioFiles: {
+            "अ": "audio/sanskrit/pronunciation-अ.webm",
+            "आ": "audio/sanskrit/pronunciation-आ.webm",
+            "इ": "audio/sanskrit/pronunciation-इ.webm",
+            "ई": "audio/sanskrit/pronunciation-ई.webm",
+            "उ": "audio/sanskrit/pronunciation-उ.webm",
+            "ऊ": "audio/sanskrit/pronunciation-ऊ.webm",
+            // "ऋ": "audio/sanskrit/pronunciation-ऋ.webm",
+            // "ॠ": "audio/sanskrit/pronunciation-ॠ.webm",
+            // "ऌ": "audio/sanskrit/pronunciation-ऌ.webm",
+            // "ए": "audio/sanskrit/pronunciation-ए.webm",
+            // "ऐ": "audio/sanskrit/pronunciation-ऐ.webm",
+            // "ओ": "audio/sanskrit/pronunciation-ओ.webm",
+            // "औ": "audio/sanskrit/pronunciation-औ.webm",
+            // "अं": "audio/sanskrit/pronunciation-अं.webm",
+            // "अः": "audio/sanskrit/pronunciation-अः.webm"
+        },
         sections: [
             {
                 id: "vowels",

@@ -8,7 +8,7 @@
      * 1. Create a file in language-data/ and call AlphabetData.registerAlphabet(...).
      * 2. Add the new script before app.js in index.html.
      * 3. Give the pack a unique id, language, sections, and optional pronunciations.
-     * 4. Optional: add audioFiles as { "character": "audio/file.mp3" } for licensed
+     * 4. Optional: add audioFiles as { "character": "audio/file.webm" } for licensed
      *    pronunciation files that you copy into the project's audio/ folder.
      *    Microphone recordings and uploads made in the page are NOT saved in audio/.
      *    They are stored in the browser's IndexedDB database named

@@ -212,7 +212,7 @@ select:focus-visible {
 
 .alphabet-picker {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: flex-end;
     gap: 12px;
     margin-bottom: 20px;
@@ -222,12 +222,39 @@ select:focus-visible {
     display: none;
 }
 
-.alphabet-picker label {
+.alphabet-picker__field {
+    display: grid;
+    gap: 6px;
+}
+
+.alphabet-picker__field > span {
+    color: #48525b;
     font-size: 0.9rem;
     font-weight: 700;
 }
 
 .alphabet-picker select {
+    min-width: 145px;
+}
+
+.sequence-button {
+    border-color: #28717a;
+    background: #28717a;
+    box-shadow: 0 8px 18px rgba(40, 113, 122, 0.18);
+}
+
+.sequence-button:hover,
+.next-button:hover {
+    background: #205c64;
+    box-shadow: 0 9px 22px rgba(32, 92, 100, 0.24);
+}
+
+.sequence-button.is-active {
+    border-color: #bd2c2c;
+    background: #bd2c2c;
+}
+
+.play-set-button {
     width: auto;
     min-width: 190px;
 }
@@ -430,29 +457,58 @@ select:focus-visible {
 }
 
 .writing-guide {
-    fill: #8f806f;
-    opacity: 0.11;
-}
-
-.writing-outline {
-    fill: transparent;
-    stroke: var(--red);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 5;
-    paint-order: stroke fill;
+    fill: #817567;
+    opacity: 0.065;
 }
 
 .writing-ink {
-    fill: #252d34;
-    opacity: 0;
+    fill: #2d2925;
+    opacity: 1;
+    filter: url("#writing-ink-texture");
 }
 
 .writing-guide,
-.writing-outline,
 .writing-ink {
     font-family: "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", "Noto Sans", sans-serif;
     font-weight: 720;
+}
+
+.writing-nib {
+    pointer-events: none;
+    filter: drop-shadow(2px 3px 2px rgba(58, 38, 24, 0.2));
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.writing-nib-shadow {
+    fill: rgba(55, 42, 31, 0.18);
+}
+
+.writing-nib-handle {
+    fill: #9e3531;
+    stroke: #722420;
+    stroke-width: 1.2;
+}
+
+.writing-nib-ferrule {
+    fill: #c7a95f;
+    stroke: #846b32;
+    stroke-width: 1.1;
+}
+
+.writing-nib-point {
+    fill: #39302b;
+}
+
+.writing-nib-ink {
+    fill: #252d34;
+}
+
+.writing-nib-highlight {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-linecap: round;
+    stroke-width: 2;
 }
 
 .lesson-controls {
@@ -475,6 +531,16 @@ select:focus-visible {
 
 .lesson-actions > button {
     flex: 1 1 140px;
+}
+
+.lesson-navigation {
+    display: flex;
+    flex: 1 1 320px;
+    gap: 12px;
+}
+
+.lesson-navigation > button {
+    flex: 1 1 0;
 }
 
 .next-button {
@@ -636,6 +702,17 @@ select:focus-visible {
         border-radius: 14px;
     }
 
+    .alphabet-picker {
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-direction: column;
+    }
+
+    .alphabet-picker select,
+    .play-set-button {
+        width: 100%;
+    }
+
     .lesson-settings {
         grid-template-columns: 1fr;
     }
@@ -688,6 +765,16 @@ select:focus-visible {
     }
 
     .lesson-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sequence-button {
+        grid-column: 1 / -1;
+    }
+
+    .lesson-navigation {
+        grid-column: 1 / -1;
         display: grid;
         grid-template-columns: 1fr 1fr;
     }

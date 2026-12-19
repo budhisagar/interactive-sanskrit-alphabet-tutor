@@ -55,8 +55,14 @@
 
         <main class="alphabet-page">
             <div class="alphabet-picker" id="alphabet-picker" hidden>
-                <label for="alphabet-select">Choose a learning set</label>
-                <select id="alphabet-select"></select>
+                <label class="alphabet-picker__field" for="alphabet-select">
+                    <span>Choose a learning set</span>
+                    <select id="alphabet-select"></select>
+                </label>
+                <button class="primary-button play-set-button" id="play-learning-set" type="button">
+                    <span aria-hidden="true">▶</span>
+                    Play set 3×
+                </button>
             </div>
             <div id="alphabet-sections"></div>
         </main>
@@ -117,14 +123,20 @@
                         <span id="speak-action-icon" aria-hidden="true">♪</span>
                         <span id="speak-action-label">Read aloud</span>
                     </button>
-                    <button class="secondary-button previous-button" id="previous-character" type="button" hidden>
-                        <span aria-hidden="true">←</span>
-                        <span class="previous-button__label">Previous character</span>
+                    <button class="primary-button sequence-button" id="play-sequence" type="button">
+                        <span class="sequence-button__icon" aria-hidden="true">▶</span>
+                        <span class="sequence-button__label">Play 3× &amp; continue</span>
                     </button>
-                    <button class="primary-button next-button" id="next-character" type="button" hidden>
-                        <span class="next-button__label">Next character</span>
-                        <span aria-hidden="true">→</span>
-                    </button>
+                    <div class="lesson-navigation" id="lesson-navigation">
+                        <button class="secondary-button previous-button" id="previous-character" type="button" hidden>
+                            <span aria-hidden="true">←</span>
+                            <span class="previous-button__label">Previous character</span>
+                        </button>
+                        <button class="primary-button next-button" id="next-character" type="button" hidden>
+                            <span class="next-button__label">Next character</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
                 </div>
             </div>
             <section class="pronunciation-tools" aria-labelledby="pronunciation-tools-title">
@@ -149,6 +161,9 @@
                             accept=".mp3,.m4a,.wav,.ogg,.webm,audio/*"
                         >
                     </label>
+                    <button class="secondary-button" id="download-pronunciation" type="button" hidden>
+                        Download for GitHub
+                    </button>
                     <button class="text-button" id="remove-pronunciation" type="button" hidden>
                         Remove local audio
                     </button>
