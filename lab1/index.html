@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Practise alphabets with an animated handwriting lesson and browser read-aloud support.">
+    <title>संस्कृत वर्णमाला (Sanskrit Alphabet)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="alphabet-data.js" defer></script>
+    <!-- Add each new language-data file here, before app.js. -->
+    <script src="language-data/sanskrit.js" defer></script>
+    <script src="language-data/english.js" defer></script>
+    <script src="language-data/english-numbers.js" defer></script>
+    <script src="language-data/hindi-numbers.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero__eyebrow">Learn by writing</div>
+            <h1 id="page-title">संस्कृत वर्णमाला</h1>
+            <p class="hero__subtitle" id="page-subtitle">Choose a character to watch it write, then hear it aloud.</p>
+        </header>
+
+        <section class="custom-practice" aria-labelledby="custom-practice-title">
+            <div class="custom-practice__intro">
+                <span class="custom-practice__icon" aria-hidden="true">✎</span>
+                <div>
+                    <h2 id="custom-practice-title">Practise your own text</h2>
+                    <p>Paste a letter or word in any language. The browser will animate it without changing the text.</p>
+                </div>
+            </div>
+
+            <form class="custom-practice__form" id="custom-practice-form">
+                <label class="field field--text">
+                    <span>Character or word</span>
+                    <input
+                        id="custom-text"
+                        name="custom-text"
+                        type="text"
+                        maxlength="120"
+                        placeholder="For example: नमस्ते, Hello, أ, 漢字"
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    >
+                </label>
+                <label class="field field--language">
+                    <span>Read-aloud language</span>
+                    <select id="custom-language" name="custom-language"></select>
+                </label>
+                <button class="primary-button" type="submit">Watch it write</button>
+            </form>
+        </section>
+
+        <main class="alphabet-page">
+            <div class="alphabet-picker" id="alphabet-picker" hidden>
+                <label for="alphabet-select">Choose a learning set</label>
+                <select id="alphabet-select"></select>
+            </div>
+            <div id="alphabet-sections"></div>
+        </main>
+
+        <footer class="page-footer">
+            Read-aloud voices are supplied by the web browser and installed operating system.
+        </footer>
+    </div>
+
+    <dialog class="writing-dialog" id="writing-dialog" aria-labelledby="lesson-title">
+        <article class="lesson-card">
+            <header class="lesson-card__header">
+                <div>
+                    <span class="lesson-card__label">Writing lesson</span>
+                    <h2 id="lesson-title"></h2>
+                </div>
+                <button class="icon-button" id="close-dialog" type="button" aria-label="Close writing lesson">×</button>
+            </header>
+
+            <div class="writing-paper">
+                <span class="writing-paper__hint" id="writing-hint">Watch the stroke appear</span>
+                <svg
+                    id="writing-canvas"
+                    class="writing-canvas"
+                    viewBox="0 0 1000 400"
+                    role="img"
+                    aria-label="Animated handwriting preview"
+                    preserveAspectRatio="xMidYMid meet"
+                ></svg>
+            </div>
+
+            <div class="lesson-controls">
+                <div class="lesson-settings">
+                    <label class="field field--lesson-language">
+                        <span>Read-aloud language</span>
+                        <select id="lesson-language"></select>
+                    </label>
+                    <label class="field field--lesson-voice">
+                        <span>Installed voice</span>
+                        <select id="lesson-voice">
+                            <option value="auto">Best available voice</option>
+                        </select>
+                    </label>
+                    <label class="field field--pronunciation-source">
+                        <span>Pronunciation source</span>
+                        <select id="pronunciation-source">
+                            <option value="tts">Browser voice (TTS)</option>
+                            <option value="audio">Recorded audio / MP3</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="lesson-actions">
+                    <button class="secondary-button" id="replay-writing" type="button">
+                        <span aria-hidden="true">↻</span>
+                        Replay
+                    </button>
+                    <button class="primary-button primary-button--speak" id="speak-text" type="button">
+                        <span id="speak-action-icon" aria-hidden="true">♪</span>
+                        <span id="speak-action-label">Read aloud</span>
+                    </button>
+                    <button class="secondary-button previous-button" id="previous-character" type="button" hidden>
+                        <span aria-hidden="true">←</span>
+                        <span class="previous-button__label">Previous character</span>
+                    </button>
+                    <button class="primary-button next-button" id="next-character" type="button" hidden>
+                        <span class="next-button__label">Next character</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </div>
+            <section class="pronunciation-tools" aria-labelledby="pronunciation-tools-title">
+                <div>
+                    <h3 id="pronunciation-tools-title">Audio for the current character</h3>
+                    <p id="audio-availability" role="status" aria-live="polite"></p>
+                    <p class="audio-storage-note">
+                        Recordings are stored in this browser, not in the project's <code>audio/</code>
+                        folder. Clearing this site's browser data removes local recordings.
+                    </p>
+                </div>
+                <div class="pronunciation-tools__actions">
+                    <button class="secondary-button" id="record-pronunciation" type="button">
+                        <span aria-hidden="true">●</span>
+                        <span id="record-pronunciation-label">Record</span>
+                    </button>
+                    <label class="secondary-button upload-button" for="upload-pronunciation">
+                        Upload MP3
+                        <input
+                            id="upload-pronunciation"
+                            type="file"
+                            accept=".mp3,.m4a,.wav,.ogg,.webm,audio/*"
+                        >
+                    </label>
+                    <button class="text-button" id="remove-pronunciation" type="button" hidden>
+                        Remove local audio
+                    </button>
+                </div>
+            </section>
+            <p class="speech-status" id="speech-status" role="status" aria-live="polite"></p>
+        </article>
+    </dialog>
+
+    <noscript>
+        <p class="noscript-message">JavaScript is required for the writing animation and read-aloud controls.</p>
+    </noscript>
+</body>
+</html>
