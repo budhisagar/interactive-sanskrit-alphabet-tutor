@@ -12,4 +12,13 @@ microphone recording, MP3 upload, English alphabets, and English/Hindi numbers.
 - Add committed audio under `lab1/audio/` and map it in the matching
   `lab1/language-data/*.js` file.
 
+## Reusable architecture
+
+- Language packs only provide text, pronunciation, audio, and display sections.
+- `lab1/writing-animator.js` contains the reusable object-oriented
+  `WritingAnimator` used by every pack and by custom pasted text.
+- Shared animation timing and ink settings live in
+  `AlphabetData.writingAnimation`; future languages do not need another animation
+  implementation.
+
 See [lab1/audio/README.md](lab1/audio/README.md) for the GitHub audio workflow.
