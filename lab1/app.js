@@ -100,43 +100,136 @@
             const title = this.createSvgElement("title");
             title.textContent = `Writing animation for ${text}`;
             const description = this.createSvgElement("desc");
-            description.textContent = `${text} is revealed as though it is being written.`;
+            description.textContent = `${text} is revealed by a moving pen in solid ink.`;
 
             const definitions = this.createSvgElement("defs");
-            const clipPath = this.createSvgElement("clipPath", { id: "writing-reveal-clip" });
-            const reveal = this.createSvgElement("rect", {
-                x: 0,
-                y: 0,
-                width: 0,
-                height: 400
+            const direction = this.languageHelper.directionFor(language, text, fallbackLanguage);
+            const brushGradient = this.createSvgElement("linearGradient", {
+                id: "writing-brush-gradient",
+                x1: direction === "rtl" ? "100%" : "0%",
+                y1: "0%",
+                x2: direction === "rtl" ? "0%" : "100%",
+                y2: "0%"
             });
-            clipPath.append(reveal);
-            definitions.append(clipPath);
+            brushGradient.append(
+                this.createSvgElement("stop", {
+                    offset: "0%",
+                    "stop-color": "#fff",
+                    "stop-opacity": "1"
+                }),
+                this.createSvgElement("stop", {
+                    offset: "88%",
+                    "stop-color": "#fff",
+                    "stop-opacity": "1"
+                }),
+                this.createSvgElement("stop", {
+                    offset: "98%",
+                    "stop-color": "#fff",
+                    "stop-opacity": "0.42"
+                }),
+                this.createSvgElement("stop", {
+                    offset: "100%",
+                    "stop-color": "#fff",
+                    "stop-opacity": "0"
+                })
+            );
 
-            const drawing = this.createSvgElement("g", {
-                "clip-path": "url(#writing-reveal-clip)"
+            const roughEdgeFilter = this.createSvgElement("filter", {
+                id: "writing-rough-edge",
+                x: "-5%",
+                y: "-10%",
+                width: "110%",
+                height: "120%"
             });
+            const edgeNoise = this.createSvgElement("feTurbulence", {
+                type: "fractalNoise",
+                baseFrequency: "0.018 0.11",
+                numOctaves: "2",
+                seed: "17",
+                result: "edgeNoise"
+            });
+            const edgeDisplacement = this.createSvgElement("feDisplacementMap", {
+                in: "SourceGraphic",
+                in2: "edgeNoise",
+                scale: "7",
+                xChannelSelector: "R",
+                yChannelSelector: "G"
+            });
+            roughEdgeFilter.append(edgeNoise, edgeDisplacement);
+
+            const inkTextureFilter = this.createSvgElement("filter", {
+                id: "writing-ink-texture",
+                x: "-3%",
+                y: "-3%",
+                width: "106%",
+                height: "106%"
+            });
+            inkTextureFilter.append(
+                this.createSvgElement("feTurbulence", {
+                    type: "fractalNoise",
+                    baseFrequency: "0.025 0.08",
+                    numOctaves: "1",
+                    seed: "9",
+                    result: "inkNoise"
+                }),
+                this.createSvgElement("feDisplacementMap", {
+                    in: "SourceGraphic",
+                    in2: "inkNoise",
+                    scale: "1.2",
+                    xChannelSelector: "R",
+                    yChannelSelector: "B"
+                })
+            );
+
+            const inkMask = this.createSvgElement("mask", {
+                id: "writing-ink-mask",
+                maskUnits: "userSpaceOnUse",
+                x: "0",
+                y: "0",
+                width: "1000",
+                height: "400"
+            });
+            const maskBackground = this.createSvgElement("rect", {
+                x: "0",
+                y: "0",
+                width: "1000",
+                height: "400",
+                fill: "#000"
+            });
+            const reveal = this.createSvgElement("rect", {
+                x: "0",
+                y: "0",
+                width: "0",
+                height: "400",
+                fill: "url(#writing-brush-gradient)",
+                filter: "url(#writing-rough-edge)"
+            });
+            inkMask.append(maskBackground, reveal);
+            definitions.append(
+                brushGradient,
+                roughEdgeFilter,
+                inkTextureFilter,
+                inkMask
+            );
+
             const textAttributes = {
                 x: 500,
                 y: 220,
                 "text-anchor": "middle",
                 "dominant-baseline": "middle",
-                direction: this.languageHelper.directionFor(language, text, fallbackLanguage)
+                direction
             };
             const guide = this.createSvgElement("text", {
                 ...textAttributes,
                 class: "writing-guide"
             });
-            const outline = this.createSvgElement("text", {
-                ...textAttributes,
-                class: "writing-outline"
-            });
             const ink = this.createSvgElement("text", {
                 ...textAttributes,
-                class: "writing-ink"
+                class: "writing-ink",
+                mask: "url(#writing-ink-mask)"
             });
 
-            for (const element of [guide, outline, ink]) {
+            for (const element of [guide, ink]) {
                 element.textContent = text;
                 element.setAttributeNS(
                     "http://www.w3.org/XML/1998/namespace",
@@ -145,16 +238,53 @@
                 );
             }
 
-            drawing.append(outline, ink);
-            this.svg.replaceChildren(title, description, definitions, guide, drawing);
+            const nib = this.createSvgElement("g", {
+                class: "writing-nib",
+                "aria-hidden": "true",
+                opacity: "0"
+            });
+            nib.append(
+                this.createSvgElement("ellipse", {
+                    class: "writing-nib-shadow",
+                    cx: "8",
+                    cy: "8",
+                    rx: "17",
+                    ry: "5"
+                }),
+                this.createSvgElement("path", {
+                    class: "writing-nib-handle",
+                    d: "M 4 -4 L 31 -49 Q 34 -55 40 -51 L 17 1 Z"
+                }),
+                this.createSvgElement("path", {
+                    class: "writing-nib-ferrule",
+                    d: "M 1 1 L 8 -17 L 18 -11 Z"
+                }),
+                this.createSvgElement("path", {
+                    class: "writing-nib-point",
+                    d: "M 0 0 L 8 -17 L 13 -10 Z"
+                }),
+                this.createSvgElement("circle", {
+                    class: "writing-nib-ink",
+                    cx: "0",
+                    cy: "0",
+                    r: "3.8"
+                }),
+                this.createSvgElement("path", {
+                    class: "writing-nib-highlight",
+                    d: "M 9 -8 L 31 -47"
+                })
+            );
 
-            this.fitText(guide, outline, ink);
-            const direction = this.languageHelper.directionFor(language, text, fallbackLanguage);
-            if (direction === "rtl") {
-                reveal.setAttribute("x", "1000");
-            }
+            this.svg.replaceChildren(title, description, definitions, guide, ink, nib);
 
-            this.animate(reveal, ink, direction);
+            this.fitText(guide, ink);
+            const bounds = ink.getBBox();
+            const padding = Math.max(18, Math.min(34, bounds.width * 0.08));
+            const startX = Math.max(4, bounds.x - padding);
+            const endX = Math.min(996, bounds.x + bounds.width + padding);
+
+            reveal.setAttribute("x", direction === "rtl" ? endX.toFixed(2) : startX.toFixed(2));
+            this.animate(reveal, nib, bounds, startX, endX, direction);
         }
 
         fitText(...elements) {
@@ -173,23 +303,46 @@
             }
         }
 
-        animate(reveal, ink, direction) {
+        animate(reveal, nib, bounds, startX, endX, direction) {
             const reducedMotion = global.matchMedia("(prefers-reduced-motion: reduce)").matches;
             const duration = reducedMotion
                 ? 0
-                : Math.min(3600, Math.max(1250, 700 + (this.graphemeCount(this.currentText) * 210)));
+                : Math.min(
+                    4400,
+                    Math.max(1600, 940 + (this.graphemeCount(this.currentText) * 285))
+                );
             const startTime = global.performance.now();
+            const travelWidth = Math.max(1, endX - startX);
+            const strokePasses = Math.max(2, this.graphemeCount(this.currentText) * 2);
 
             const drawFrame = (now) => {
                 const elapsed = duration === 0 ? 1 : Math.min(1, (now - startTime) / duration);
-                const eased = 1 - Math.pow(1 - elapsed, 3);
-                const visibleWidth = 1000 * eased;
-                const x = direction === "rtl" ? 1000 - visibleWidth : 0;
-                const fillProgress = Math.max(0, Math.min(1, (elapsed - 0.72) / 0.28));
+                const eased = elapsed < 0.5
+                    ? 2 * elapsed * elapsed
+                    : 1 - Math.pow(-2 * elapsed + 2, 2) / 2;
+                const visibleWidth = travelWidth * eased;
+                const revealX = direction === "rtl"
+                    ? endX - visibleWidth
+                    : startX;
+                const leadingX = direction === "rtl"
+                    ? revealX
+                    : revealX + visibleWidth;
+                const cycle = (elapsed * strokePasses * Math.PI * 2) + (Math.PI / 5);
+                const verticalPosition = 0.56 + (Math.sin(cycle) * 0.22);
+                const penY = bounds.y + (bounds.height * verticalPosition);
+                const penTilt = (Math.cos(cycle) * 7) - 4;
+                const horizontalMirror = direction === "rtl" ? -1 : 1;
+                const penOpacity = reducedMotion
+                    ? 0
+                    : Math.min(1, elapsed * 12, (1 - elapsed) * 15);
 
-                reveal.setAttribute("x", x.toFixed(2));
+                reveal.setAttribute("x", revealX.toFixed(2));
                 reveal.setAttribute("width", visibleWidth.toFixed(2));
-                ink.setAttribute("opacity", fillProgress.toFixed(3));
+                nib.setAttribute(
+                    "transform",
+                    `translate(${leadingX.toFixed(2)} ${penY.toFixed(2)}) scale(${horizontalMirror} 1) rotate(${penTilt.toFixed(2)})`
+                );
+                nib.setAttribute("opacity", penOpacity.toFixed(3));
 
                 if (elapsed < 1) {
                     this.frameId = global.requestAnimationFrame(drawFrame);
@@ -197,6 +350,7 @@
                 }
 
                 this.frameId = null;
+                nib.setAttribute("opacity", "0");
                 this.onComplete(this.currentText);
             };
 
@@ -334,9 +488,11 @@
             this.objectUrl = null;
             this.hasCustomAudio = false;
             this.prepareVersion = 0;
+            this.playbackResolver = null;
 
             this.audio.addEventListener("ended", () => {
                 this.showStatus("Recorded pronunciation finished. You can replay or continue.");
+                this.resolvePlayback(true);
             });
             this.audio.addEventListener("error", () => {
                 if (this.source) {
@@ -344,6 +500,7 @@
                         "The pronunciation file could not be played. Check its format or upload another file.",
                         true
                     );
+                    this.resolvePlayback(false);
                 }
             });
         }
@@ -377,6 +534,8 @@
             return {
                 available: Boolean(this.source),
                 hasCustomAudio: this.hasCustomAudio,
+                fileName: stored?.fileName || null,
+                blob: stored?.blob || null,
                 sourceLabel: this.hasCustomAudio
                     ? "Local recording / MP3"
                     : lesson.audioUrl
@@ -395,17 +554,20 @@
             }
 
             this.showStatus("Playing the recorded pronunciation.");
-            this.audio.currentTime = 0;
-            try {
-                await this.audio.play();
-                return true;
-            } catch (error) {
-                this.showStatus(
-                    `The pronunciation could not be played: ${error.message || "browser playback failed"}.`,
-                    true
-                );
-                return false;
-            }
+            this.stopPlayback();
+            return new Promise((resolve) => {
+                this.playbackResolver = resolve;
+                const playback = this.audio.play();
+                if (playback && typeof playback.catch === "function") {
+                    playback.catch((error) => {
+                        this.showStatus(
+                            `The pronunciation could not be played: ${error.message || "browser playback failed"}.`,
+                            true
+                        );
+                        this.resolvePlayback(false);
+                    });
+                }
+            });
         }
 
         stopPlayback() {
@@ -413,14 +575,21 @@
             if (this.audio.readyState > 0) {
                 this.audio.currentTime = 0;
             }
+            this.resolvePlayback(false);
+        }
+
+        resolvePlayback(completed) {
+            if (!this.playbackResolver) {
+                return;
+            }
+            const resolve = this.playbackResolver;
+            this.playbackResolver = null;
+            resolve(completed);
         }
 
         cancel() {
             this.prepareVersion += 1;
-            this.audio.pause();
-            if (this.audio.readyState > 0) {
-                this.audio.currentTime = 0;
-            }
+            this.stopPlayback();
             this.source = null;
             this.audio.removeAttribute("src");
             this.audio.load();
@@ -580,7 +749,7 @@
 
         read({ text, language, fallbackLanguage, pronunciation, voiceIdentifier }) {
             if (!this.supported) {
-                return;
+                return Promise.resolve(false);
             }
 
             this.cancel();
@@ -599,6 +768,10 @@
                 ? Math.max(1000, speechProfile.minimumDurationMs || 1100)
                 : 0;
 
+            let resolveCompletion;
+            const completion = new Promise((resolve) => {
+                resolveCompletion = resolve;
+            });
             this.currentSession = {
                 displayedText: text,
                 spokenText,
@@ -609,10 +782,13 @@
                 spokenDurationMs: 0,
                 repetitions: 0,
                 maximumRepetitions: Math.max(8, Math.ceil(minimumDurationMs / 120)),
-                repeatPauseMs: speechProfile.repeatPauseMs || 120
+                repeatPauseMs: speechProfile.repeatPauseMs || 120,
+                completionResolved: false,
+                resolveCompletion
             };
             this.showStatus(`Preparing the browser voice for ${this.languageHelper.labelFor(speechLanguage)}…`);
             this.speakCurrentSession();
+            return completion;
         }
 
         speakCurrentSession() {
@@ -666,14 +842,14 @@
             };
             utterance.onerror = (event) => {
                 if (event.error === "canceled" || event.error === "interrupted") {
-                    this.finish(false);
+                    this.finish(false, false);
                     return;
                 }
                 this.showStatus(
                     "The browser could not read this text. Try another language or installed voice.",
                     true
                 );
-                this.finish(false);
+                this.finish(false, false);
             };
 
             this.currentUtterance = utterance;
@@ -754,15 +930,18 @@
                 global.clearTimeout(this.repeatTimer);
                 this.repeatTimer = null;
             }
+            this.resolveSession(this.currentSession, false);
             this.currentUtterance = null;
             this.currentSession = null;
             this.button.classList.remove("is-speaking");
             this.button.setAttribute("aria-pressed", "false");
         }
 
-        finish(clearMessage = true) {
-            const voiceName = this.currentSession?.voice?.name;
-            const selectedLanguage = this.currentSession?.speechLanguage;
+        finish(clearMessage = true, completed = true) {
+            const finishedSession = this.currentSession;
+            const voiceName = finishedSession?.voice?.name;
+            const selectedLanguage = finishedSession?.speechLanguage;
+            this.resolveSession(finishedSession, completed);
             this.currentUtterance = null;
             this.currentSession = null;
             this.button.classList.remove("is-speaking");
@@ -776,6 +955,14 @@
                     `Reading complete${voiceDescription}${languageDescription}. You can replay or continue.`
                 );
             }
+        }
+
+        resolveSession(session, completed) {
+            if (!session || session.completionResolved) {
+                return;
+            }
+            session.completionResolved = true;
+            session.resolveCompletion(completed);
         }
 
         showStatus(message, isError = false) {
@@ -870,6 +1057,9 @@
             this.speakButton = global.document.getElementById("speak-text");
             this.speakIcon = global.document.getElementById("speak-action-icon");
             this.speakLabel = global.document.getElementById("speak-action-label");
+            this.sequenceButton = global.document.getElementById("play-sequence");
+            this.sequenceIcon = this.sequenceButton.querySelector(".sequence-button__icon");
+            this.sequenceLabel = this.sequenceButton.querySelector(".sequence-button__label");
             this.nextButton = global.document.getElementById("next-character");
             this.nextLabel = this.nextButton.querySelector(".next-button__label");
             this.previousButton = global.document.getElementById("previous-character");
@@ -877,11 +1067,17 @@
             this.recordButton = global.document.getElementById("record-pronunciation");
             this.recordLabel = global.document.getElementById("record-pronunciation-label");
             this.uploadInput = global.document.getElementById("upload-pronunciation");
+            this.downloadButton = global.document.getElementById("download-pronunciation");
             this.removeButton = global.document.getElementById("remove-pronunciation");
             this.audioAvailability = global.document.getElementById("audio-availability");
             this.status = global.document.getElementById("speech-status");
             this.currentLesson = null;
             this.audioState = null;
+            this.sequenceActive = false;
+            this.sequenceToken = 0;
+            this.sequencePass = 1;
+            this.sequenceBusy = false;
+            this.sequenceTimer = null;
 
             this.populateLanguageSelect(this.languageSelect, languageOptions);
             this.audioLibrary = new PronunciationAudioLibrary();
@@ -900,13 +1096,7 @@
             this.animator = new WritingAnimator(
                 global.document.getElementById("writing-canvas"),
                 languageHelper,
-                () => {
-                    const position = this.currentLesson?.position;
-                    this.hint.textContent = position
-                        ? `Writing complete · ${position}`
-                        : "Writing complete";
-                    this.updateNavigationButtons(true);
-                }
+                () => this.handleAnimationComplete()
             );
 
             this.bindEvents();
@@ -930,11 +1120,17 @@
 
         bindEvents() {
             this.closeButton.addEventListener("click", () => this.close());
-            this.replayButton.addEventListener("click", () => this.replay());
+            this.replayButton.addEventListener("click", () => {
+                this.stopSequence();
+                this.replay();
+            });
             this.speakButton.addEventListener("click", () => {
+                this.stopSequence();
                 this.readAloud();
             });
+            this.sequenceButton.addEventListener("click", () => this.toggleSequence());
             this.sourceSelect.addEventListener("change", () => {
+                this.stopSequence();
                 this.speechReader.cancel();
                 this.audioPlayer.cancel();
                 this.updateReadControls();
@@ -942,18 +1138,22 @@
             });
             this.recordButton.addEventListener("click", () => this.toggleRecording());
             this.uploadInput.addEventListener("change", () => this.uploadPronunciation());
+            this.downloadButton.addEventListener("click", () => this.downloadPronunciation());
             this.removeButton.addEventListener("click", () => this.removePronunciation());
             this.nextButton.addEventListener("click", () => {
+                this.stopSequence();
                 if (this.currentLesson?.onNext) {
                     this.currentLesson.onNext();
                 }
             });
             this.previousButton.addEventListener("click", () => {
+                this.stopSequence();
                 if (this.currentLesson?.onPrevious) {
                     this.currentLesson.onPrevious();
                 }
             });
             this.languageSelect.addEventListener("change", () => {
+                this.stopSequence();
                 this.speechReader.cancel();
                 this.refreshVoiceOptions();
                 this.replay();
@@ -969,6 +1169,7 @@
                 );
             }
             this.dialog.addEventListener("close", () => {
+                this.stopSequence("", true);
                 this.animator.cancel();
                 this.speechReader.cancel();
                 this.audioPlayer.cancel();
@@ -993,6 +1194,14 @@
         }
 
         open(lesson) {
+            const continuesSequence = Boolean(lesson.continueSequence && this.sequenceActive);
+            if (!continuesSequence) {
+                this.stopSequence();
+            } else {
+                this.sequencePass = 1;
+                this.sequenceBusy = false;
+                this.updateSequenceButton();
+            }
             this.audioRecorder.cancel();
             this.audioPlayer.cancel();
             this.currentLesson = lesson;
@@ -1002,11 +1211,13 @@
             this.speechReader.cancel();
             this.speechReader.clearStatus();
             this.audioState = null;
+            this.downloadButton.hidden = true;
+            this.removeButton.hidden = true;
             this.updateReadControls();
             this.refreshVoiceOptions();
             this.resetRecordingControl();
             this.audioAvailability.textContent = "Checking for recorded audio…";
-            this.refreshAudioState({ preferRecordedAudio: true });
+            const audioReady = this.refreshAudioState({ preferRecordedAudio: true });
             this.hint.textContent = "Watch the stroke appear";
             this.updateNavigationButtons(false);
 
@@ -1014,7 +1225,17 @@
                 this.dialog.showModal();
             }
 
-            global.requestAnimationFrame(() => this.replay());
+            global.requestAnimationFrame(async () => {
+                await audioReady;
+                if (this.currentLesson !== lesson || !this.dialog.open) {
+                    return;
+                }
+                if (lesson.startSequence) {
+                    this.startSequence();
+                } else {
+                    this.replay();
+                }
+            });
         }
 
         replay() {
@@ -1035,19 +1256,18 @@
 
         async readAloud() {
             if (!this.currentLesson) {
-                return;
+                return false;
             }
 
             if (this.sourceSelect.value === "audio") {
                 if (this.audioPlayer.preparedLesson !== this.currentLesson) {
                     await this.refreshAudioState();
                 }
-                await this.audioPlayer.play();
-                return;
+                return this.audioPlayer.play();
             }
 
             this.audioPlayer.cancel();
-            this.speechReader.read({
+            return this.speechReader.read({
                 text: this.currentLesson.text,
                 language: this.languageSelect.value,
                 fallbackLanguage: this.currentLesson.fallbackLanguage,
@@ -1056,6 +1276,119 @@
                     ? null
                     : this.voiceSelect.value
             });
+        }
+
+        handleAnimationComplete() {
+            const position = this.currentLesson?.position;
+            const repetition = this.sequenceActive
+                ? ` · repetition ${this.sequencePass} of 3`
+                : "";
+            this.hint.textContent = position
+                ? `Writing complete · ${position}${repetition}`
+                : `Writing complete${repetition}`;
+            this.updateNavigationButtons(true);
+            if (this.sequenceActive) {
+                void this.completeSequencePass();
+            }
+        }
+
+        toggleSequence() {
+            if (this.sequenceActive) {
+                this.stopSequence("Automatic 3× practice stopped.", true);
+                return;
+            }
+            this.startSequence();
+        }
+
+        startSequence() {
+            if (!this.currentLesson) {
+                return;
+            }
+
+            this.speechReader.cancel();
+            this.audioPlayer.stopPlayback();
+            this.sequenceActive = true;
+            this.sequenceToken += 1;
+            this.sequencePass = 1;
+            this.sequenceBusy = false;
+            if (this.sequenceTimer !== null) {
+                global.clearTimeout(this.sequenceTimer);
+                this.sequenceTimer = null;
+            }
+            this.updateSequenceButton();
+            this.showStatus(`Playing ${this.currentLesson.text} — repetition 1 of 3.`);
+            this.replay();
+        }
+
+        async completeSequencePass() {
+            if (!this.sequenceActive || this.sequenceBusy) {
+                return;
+            }
+
+            const token = this.sequenceToken;
+            const completedLesson = this.currentLesson;
+            this.sequenceBusy = true;
+            this.showStatus(
+                `Playing ${completedLesson.text} — repetition ${this.sequencePass} of 3.`
+            );
+
+            await this.readAloud();
+            if (!this.sequenceActive || token !== this.sequenceToken) {
+                return;
+            }
+
+            this.sequenceBusy = false;
+            if (this.sequencePass < 3) {
+                this.sequencePass += 1;
+                this.updateSequenceButton();
+                this.showStatus(
+                    `Next replay for ${completedLesson.text} — repetition ${this.sequencePass} of 3.`
+                );
+                this.sequenceTimer = global.setTimeout(() => {
+                    this.sequenceTimer = null;
+                    if (this.sequenceActive && token === this.sequenceToken) {
+                        this.replay();
+                    }
+                }, 250);
+                return;
+            }
+
+            if (completedLesson.onNext && !completedLesson.isLast) {
+                this.showStatus(`Finished ${completedLesson.text}. Moving to the next character…`);
+                completedLesson.onNext({ continueSequence: true });
+                return;
+            }
+
+            this.stopSequence("All selected characters were played three times.", false);
+        }
+
+        stopSequence(message = "", cancelPlayback = false) {
+            const wasActive = this.sequenceActive;
+            this.sequenceActive = false;
+            this.sequenceToken += 1;
+            this.sequenceBusy = false;
+            if (this.sequenceTimer !== null) {
+                global.clearTimeout(this.sequenceTimer);
+                this.sequenceTimer = null;
+            }
+            if (cancelPlayback) {
+                this.speechReader.cancel();
+                this.audioPlayer.stopPlayback();
+                this.animator.cancel();
+            }
+            this.updateSequenceButton();
+            if (wasActive && message) {
+                this.showStatus(message);
+            }
+        }
+
+        updateSequenceButton() {
+            this.sequenceButton.classList.toggle("is-active", this.sequenceActive);
+            this.sequenceButton.setAttribute("aria-pressed", String(this.sequenceActive));
+            this.sequenceIcon.textContent = this.sequenceActive ? "■" : "▶";
+            this.sequenceLabel.textContent = this.sequenceActive
+                ? `Stop · ${this.sequencePass}/3`
+                : "Play 3× & continue";
         }
 
         refreshVoiceOptions() {
@@ -1125,6 +1458,7 @@
                     this.audioAvailability.textContent =
                         "No audio file yet. Record with the microphone or upload a licensed MP3.";
                 }
+                this.downloadButton.hidden = !state.hasCustomAudio;
                 this.removeButton.hidden = !state.hasCustomAudio;
                 this.updateReadControls();
                 return state;
@@ -1135,6 +1469,7 @@
                 this.audioState = { available: Boolean(lesson.audioUrl), hasCustomAudio: false };
                 this.audioAvailability.textContent =
                     "Local audio storage is unavailable, but a language-pack file can still be used.";
+                this.downloadButton.hidden = true;
                 this.removeButton.hidden = true;
                 this.updateReadControls();
                 this.showStatus(error.message || "The local pronunciation file could not be loaded.", true);
@@ -1163,6 +1498,7 @@
                 return;
             }
 
+            this.stopSequence();
             this.speechReader.cancel();
             this.audioPlayer.cancel();
             this.sourceSelect.value = "audio";
@@ -1215,6 +1551,7 @@
             if (!file || !this.currentLesson?.audioKey) {
                 return;
             }
+            this.stopSequence();
 
             const extension = file.name.split(".").pop()?.toLowerCase();
             const acceptedExtensions = new Set(["mp3", "m4a", "wav", "ogg", "webm"]);
@@ -1244,10 +1581,73 @@
             }
         }
 
+        async downloadPronunciation() {
+            if (!this.currentLesson?.audioKey) {
+                return;
+            }
+
+            try {
+                const stored = await this.audioLibrary.load(this.currentLesson.audioKey);
+                if (!stored?.blob) {
+                    this.showStatus(
+                        "There is no local recording to download. Language-pack audio files are already in the project.",
+                        true
+                    );
+                    return;
+                }
+
+                const safeOriginalName = (stored.fileName || "")
+                    .split(/[\\/]/)
+                    .pop()
+                    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+                    .trim();
+                const extension = this.audioExtensionFor(stored.blob, safeOriginalName);
+                const nameWithoutExtension = safeOriginalName.replace(/\.[^.]+$/, "");
+                const downloadName = `${nameWithoutExtension || `pronunciation-${this.currentLesson.text}`}.${extension}`;
+                const objectUrl = global.URL.createObjectURL(stored.blob);
+                const anchor = global.document.createElement("a");
+                anchor.href = objectUrl;
+                anchor.download = downloadName;
+                global.document.body.append(anchor);
+                anchor.click();
+                anchor.remove();
+                global.setTimeout(() => global.URL.revokeObjectURL(objectUrl), 1000);
+
+                const folderName = this.currentLesson.audioPackId || "custom";
+                this.showStatus(
+                    `Downloaded ${downloadName}. Move it to lab1/audio/${folderName}/ before committing to GitHub.`
+                );
+            } catch (error) {
+                this.showStatus(
+                    `The recording could not be downloaded: ${error.message || "browser download failed"}.`,
+                    true
+                );
+            }
+        }
+
+        audioExtensionFor(blob, fileName) {
+            const extension = fileName.split(".").pop()?.toLowerCase();
+            if (extension && extension !== fileName.toLowerCase()) {
+                return extension;
+            }
+
+            const mimeExtensions = {
+                "audio/mpeg": "mp3",
+                "audio/mp3": "mp3",
+                "audio/mp4": "m4a",
+                "audio/wav": "wav",
+                "audio/x-wav": "wav",
+                "audio/ogg": "ogg",
+                "audio/webm": "webm"
+            };
+            return mimeExtensions[blob.type.toLowerCase().split(";")[0]] || "webm";
+        }
+
         async removePronunciation() {
             if (!this.currentLesson?.audioKey) {
                 return;
             }
+            this.stopSequence();
 
             try {
                 await this.audioLibrary.remove(this.currentLesson.audioKey);
@@ -1310,6 +1710,7 @@
             this.customLanguage = global.document.getElementById("custom-language");
             this.alphabetPicker = global.document.getElementById("alphabet-picker");
             this.alphabetSelect = global.document.getElementById("alphabet-select");
+            this.playLearningSetButton = global.document.getElementById("play-learning-set");
             this.activeItems = [];
         }
 
@@ -1367,8 +1768,14 @@
                     language: this.customLanguage.value,
                     fallbackLanguage: this.activeAlphabet.language,
                     pronunciation: null,
-                    audioKey: `custom:${this.customLanguage.value}:${text}`
+                    audioKey: `custom:${this.customLanguage.value}:${text}`,
+                    audioPackId: "custom",
+                    isLast: true
                 });
+            });
+
+            this.playLearningSetButton.addEventListener("click", () => {
+                this.openAlphabetCharacter(0, { startSequence: true });
             });
 
             this.alphabetSelect.addEventListener("change", () => {
@@ -1382,7 +1789,7 @@
             });
         }
 
-        openAlphabetCharacter(index) {
+        openAlphabetCharacter(index, options = {}) {
             if (this.activeItems.length === 0) {
                 return;
             }
@@ -1402,11 +1809,15 @@
                 pronunciation: this.activeAlphabet.pronunciations?.[text] || null,
                 audioKey: `${this.activeAlphabet.id}:${text}`,
                 audioUrl: this.activeAlphabet.audioFiles?.[text] || null,
+                audioPackId: this.activeAlphabet.id,
                 position: `${normalisedIndex + 1} of ${this.activeItems.length}`,
+                startSequence: Boolean(options.startSequence),
+                continueSequence: Boolean(options.continueSequence),
+                isLast: nextIndex === 0,
                 nextLabel: nextIndex === 0 ? "Start again" : "Next character",
                 previousLabel: normalisedIndex === 0 ? "Last character" : "Previous character",
-                onNext: () => this.openAlphabetCharacter(nextIndex),
-                onPrevious: () => this.openAlphabetCharacter(previousIndex)
+                onNext: (nextOptions = {}) => this.openAlphabetCharacter(nextIndex, nextOptions),
+                onPrevious: (nextOptions = {}) => this.openAlphabetCharacter(previousIndex, nextOptions)
             });
         }
 
