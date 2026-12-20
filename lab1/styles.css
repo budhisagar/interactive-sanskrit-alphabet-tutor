@@ -453,6 +453,18 @@ select:focus-visible {
     width: 100%;
     aspect-ratio: 5 / 2;
     min-height: 190px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.writing-canvas:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.writing-canvas:focus-visible {
+    outline: 3px solid rgba(25, 126, 154, 0.4);
+    outline-offset: -3px;
 }
 
 .writing-guide {

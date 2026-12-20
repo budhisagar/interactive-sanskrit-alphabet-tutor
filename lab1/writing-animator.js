@@ -15,10 +15,17 @@
     });
 
     class WritingAnimator {
-        constructor(svg, languageHelper, onComplete, options = {}) {
+        constructor(
+            svg,
+            languageHelper,
+            onComplete,
+            options = {},
+            onActivate = null
+        ) {
             this.svg = svg;
             this.languageHelper = languageHelper;
             this.onComplete = onComplete;
+            this.onActivate = onActivate;
             this.options = {
                 ...DEFAULT_OPTIONS,
                 ...options
@@ -27,6 +34,43 @@
             this.currentText = "";
             this.currentLanguage = "auto";
             this.fallbackLanguage = "en-US";
+            this.lastTouchActivationAt = -Infinity;
+            this.bindActivation();
+        }
+
+        bindActivation() {
+            if (!this.onActivate) {
+                return;
+            }
+
+            this.svg.addEventListener("pointerup", (event) => {
+                if (event.pointerType !== "touch" && event.pointerType !== "pen") {
+                    return;
+                }
+                this.lastTouchActivationAt = global.performance.now();
+                this.activate();
+            });
+            this.svg.addEventListener("click", () => {
+                if (global.performance.now() - this.lastTouchActivationAt < 500) {
+                    return;
+                }
+                this.activate();
+            });
+            this.svg.addEventListener("keydown", (event) => {
+                if (event.key !== "Enter" && event.key !== " ") {
+                    return;
+                }
+                event.preventDefault();
+                if (!event.repeat) {
+                    this.activate();
+                }
+            });
+        }
+
+        activate() {
+            if (this.onActivate) {
+                this.onActivate(this.currentText);
+            }
         }
 
         createSvgElement(name, attributes = {}) {
@@ -42,6 +86,10 @@
             this.currentLanguage = language;
             this.fallbackLanguage = fallbackLanguage;
             this.cancel();
+            this.svg.setAttribute(
+                "aria-label",
+                `Replay ${text} and read it aloud`
+            );
 
             const title = this.createSvgElement("title");
             title.textContent = `Writing animation for ${text}`;

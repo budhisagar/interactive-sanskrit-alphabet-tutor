@@ -764,6 +764,7 @@
             this.status = global.document.getElementById("speech-status");
             this.currentLesson = null;
             this.audioState = null;
+            this.readAfterAnimation = false;
             this.sequenceActive = false;
             this.sequenceToken = 0;
             this.sequencePass = 1;
@@ -788,7 +789,8 @@
                 global.document.getElementById("writing-canvas"),
                 languageHelper,
                 () => this.handleAnimationComplete(),
-                writingAnimationOptions
+                writingAnimationOptions,
+                () => this.replayAndReadAloud()
             );
 
             this.bindEvents();
@@ -897,6 +899,7 @@
             this.audioRecorder.cancel();
             this.audioPlayer.cancel();
             this.currentLesson = lesson;
+            this.readAfterAnimation = false;
             this.title.textContent = lesson.text;
             this.languageSelect.value = lesson.language;
             this.sourceSelect.value = lesson.audioUrl ? "audio" : "tts";
@@ -930,11 +933,12 @@
             });
         }
 
-        replay() {
+        replay({ readAfterAnimation = false } = {}) {
             if (!this.currentLesson) {
                 return;
             }
 
+            this.readAfterAnimation = readAfterAnimation;
             this.speechReader.cancel();
             this.audioPlayer.stopPlayback();
             this.updateNavigationButtons(false);
@@ -946,6 +950,15 @@
             this.hint.textContent = "Watch the stroke appear";
         }
 
+        replayAndReadAloud() {
+            if (!this.currentLesson) {
+                return;
+            }
+
+            this.stopSequence();
+            this.replay({ readAfterAnimation: true });
+        }
+
         async readAloud() {
             if (!this.currentLesson) {
                 return false;
@@ -955,11 +968,12 @@
                 if (this.audioPlayer.preparedLesson !== this.currentLesson) {
                     await this.refreshAudioState();
                 }
-                return this.audioPlayer.play();
+                const played = await this.audioPlayer.play();
+                return played;
             }
 
-            this.audioPlayer.cancel();
-            return this.speechReader.read({
+            this.audioPlayer.stopPlayback();
+            const completed = await this.speechReader.read({
                 text: this.currentLesson.text,
                 language: this.languageSelect.value,
                 fallbackLanguage: this.currentLesson.fallbackLanguage,
@@ -968,6 +982,7 @@
                     ? null
                     : this.voiceSelect.value
             });
+            return completed;
         }
 
         handleAnimationComplete() {
@@ -976,9 +991,14 @@
                 ? ` · repetition ${this.sequencePass} of 3`
                 : "";
             this.hint.textContent = position
-                ? `Writing complete · ${position}${repetition}`
-                : `Writing complete${repetition}`;
+                ? `Writing complete · ${position}${repetition} · Tap character to replay`
+                : `Writing complete${repetition} · Tap character to replay`;
             this.updateNavigationButtons(true);
+            if (this.readAfterAnimation) {
+                this.readAfterAnimation = false;
+                void this.readAloud();
+                return;
+            }
             if (this.sequenceActive) {
                 void this.completeSequencePass();
             }
@@ -1056,6 +1076,7 @@
 
         stopSequence(message = "", cancelPlayback = false) {
             const wasActive = this.sequenceActive;
+            this.readAfterAnimation = false;
             this.sequenceActive = false;
             this.sequenceToken += 1;
             this.sequenceBusy = false;
