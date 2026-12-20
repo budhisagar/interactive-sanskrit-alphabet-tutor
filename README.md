@@ -2,37 +2,62 @@
 
 ## [🚀 Launch the Live Writing Tutor](https://budhisagar.github.io/interactive-sanskrit-alphabet-tutor/lab1/)
 
-> Click to watch letters and numbers being written, listen to pronunciations, and practise with your own voice recordings.
+> A free, distraction-free way to watch characters and numbers being written,
+> hear accurate pronunciation, and practise at your own pace.
 
-Finding high-quality alphabet lessons with accurate pronunciation—especially for
-Sanskrit—is still difficult. Correct pronunciation is important because small
-changes in a sound can change the learning outcome.
+## For learners and families
 
-This open-source project aims to build, with help from the developer community, a
-free, distraction-free, multilingual alphabet and pronunciation resource. Its
-initial focus is Sanskrit, while its reusable design also supports other
-languages, characters, words, and number systems.
+### What can you do?
 
-The tutor includes handwriting animation, browser text-to-speech, microphone
-recording, MP3 upload, English alphabets, and English/Hindi numbers.
+- Learn Sanskrit characters with animated handwriting and pronunciation.
+- Practise English alphabets, English numbers, and Hindi numbers.
+- Paste a character or word from another language to animate and read it.
+- Click or tap the large animated character to replay it and hear it again.
+- Play a learning set three times per character, then continue automatically.
+- Use browser text-to-speech or your own recorded pronunciation.
 
-## Learn with a familiar voice
+### Learn with a familiar voice
 
-The tutor can record pronunciation directly while practising—no separate audio
-tool is required. A parent, guardian, teacher, or learner can record each
-character, number, or custom word and replay it from the same screen.
+Parents, guardians, teachers, and learners can record pronunciation directly
+while practising—no separate audio tool is required.
 
-These recordings are stored locally in the browser as browser data, so children
-can learn with the familiar voice of someone they love and trust. Hearing a
-parent or guardian may create a greater sense of comfort, closeness, confidence,
-and emotional connection while practising a new language.
+Children can then learn with the familiar voice of someone they love and trust.
+Hearing a parent or guardian can create a greater sense of comfort, closeness,
+confidence, and emotional connection while learning a new language.
 
-Local recordings remain available in that browser until the user removes them or
-clears that site's browser data. They are not automatically uploaded or shared.
-For wider distribution, a recording can be downloaded and then intentionally
-added to the project only with the contributor's permission.
+Recordings remain in the same browser where they were created. They are not
+automatically uploaded or shared, and remain available until the recording is
+removed or that site's browser data is cleared.
 
-## Why contribute?
+### Use it on your device
+
+Open the live tutor on:
+
+- **Laptop or desktop:** [Launch the tutor](https://budhisagar.github.io/interactive-sanskrit-alphabet-tutor/lab1/)
+  in Chrome, Edge, Firefox, or another modern browser.
+- **Phone or tablet:** Open the same link in the mobile browser. Android Chrome
+  users can choose **⋮ → Add to Home screen** for app-like access.
+- **Android TV:** Open the same link in TV Bro, Chrome, or another Android TV
+  browser. Use the TV remote, an air mouse, or a connected keyboard.
+
+Internet access is required for the live version.
+
+---
+
+## For contributors and developers
+
+### Project purpose
+
+Finding high-quality alphabet lessons with accurate pronunciation—especially
+for Sanskrit—is still difficult. Correct pronunciation is important because
+small changes in a sound can change the learning outcome.
+
+This open-source project aims to build, with help from the developer community,
+a free, distraction-free, multilingual alphabet and pronunciation resource. Its
+initial focus is Sanskrit, while its reusable design supports other languages,
+characters, words, and number systems.
+
+### Why contribute?
 
 Community contributions can improve pronunciation quality without making the
 experience noisy or complicated. Contributors can add:
@@ -42,7 +67,7 @@ experience noisy or complicated. Contributors can add:
 - Better handwriting animation, accessibility, and pronunciation guidance
 - Compatible pronunciation assets in a permitted, open format
 
-## Run on a laptop
+### Run locally
 
 No build step or dependency installation is required. Open a terminal in the
 repository folder and start a local web server:
@@ -60,44 +85,31 @@ http://localhost:8000/lab1/
 
 Use `Ctrl+F5` to refresh cached files while developing.
 
-## Open on laptop, mobile, or Android TV
-
-The live version is available through GitHub Pages:
-
-```text
-https://budhisagar.github.io/interactive-sanskrit-alphabet-tutor/lab1/
-```
-
-- **Laptop/desktop:** Open the link in Chrome, Edge, Firefox, or another modern
-  browser.
-- **Mobile phone/tablet:** Open the link in the mobile browser. In Android
-  Chrome, choose **⋮ → Add to Home screen** for app-like access.
-- **Android TV:** Open the same link in TV Bro, Chrome, or another Android TV
-  browser. Use the TV remote, an air mouse, or a connected keyboard.
-
-Internet access is required for the GitHub Pages version. Recorded audio uploaded
-by a user is stored only in that browser. To share recordings with every visitor,
-download them and add them under `lab1/audio/` using the documented workflow.
-
-## Features
+### Technical features
 
 - Play a learning set automatically, three times per character, then continue.
-- Click or tap the large animated character to replay it and hear it aloud again.
-- Choose an installed TTS voice or use a recorded pronunciation/MP3.
-- Recorded audio remains selected when playback fails; an explicit error is shown
-  so the recording can be replaced without changing the pronunciation source.
-- Recordings are saved in the browser's IndexedDB, then can be downloaded for
-  inclusion in this repository.
-- Add committed audio under `lab1/audio/` and map it in the matching
-  `lab1/language-data/*.js` file.
+- Click, tap, Enter, or Space replays the large animated character and reads it.
+- Use an installed text-to-speech voice or recorded pronunciation audio.
+- Recorded audio remains selected when playback fails; an explicit error is
+  shown so the recording can be replaced without changing the source.
+- Browser-local recordings are stored in IndexedDB and can be downloaded.
+- Committed pronunciation files are loaded from `lab1/audio/`.
 
-## Reusable architecture
+### Reusable architecture
 
-- Language packs only provide text, pronunciation, audio, and display sections.
+- Language packs provide text, pronunciation, audio, and display sections.
 - `lab1/writing-animator.js` contains the reusable object-oriented
-  `WritingAnimator` used by every pack and by custom pasted text.
-- Shared animation timing and ink settings live in
-  `AlphabetData.writingAnimation`; future languages do not need another animation
-  implementation.
+  `WritingAnimator` used by every pack and custom text.
+- Shared animation settings live in `AlphabetData.writingAnimation`; new
+  languages do not need another animation implementation.
 
-See [lab1/audio/README.md](lab1/audio/README.md) for the GitHub audio workflow.
+### Publish new recordings
+
+1. Record or upload pronunciation in the tutor.
+2. Download the recording for GitHub.
+3. Place the file under `lab1/audio/<language>/`.
+4. Map it in the matching file under `lab1/language-data/`.
+
+See [lab1/audio/README.md](lab1/audio/README.md) for the complete workflow.
+
+Only commit audio that you own or have permission to publish.
